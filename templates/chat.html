@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bishal ❤️ Shristi{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper vh-100 d-flex flex-column">
+    <!-- Top Bar -->
+    <div class="chat-header d-flex justify-content-between align-items-center p-3 shadow-sm text-light">
+        <div class="d-flex align-items-center">
+            <div class="avatar-circle me-3">
+                <span>{{ partner.username|slice:":1" }}</span>
+                <div class="status-dot"></div>
+            </div>
+            <div>
+                <h4 class="m-0 romantic-font">Shristi ❤️ Bishal</h4>
+                <small class="text-pink">Our private little world</small>
+            </div>
+        </div>
+        <div class="timer-box text-end">
+            <div class="timer-label"><i class="fa-solid fa-heart romantic-icon me-1 heartbeat"></i> Together for</div>
+            <div id="relationship-timer" class="fw-bold timer-numbers text-pink">0 Years 0 Days 00:00:00</div>
+        </div>
+        <div class="header-actions d-flex align-items-center gap-3">
+            <div class="date-filter position-relative">
+                <input type="date" id="date-picker" class="form-control form-control-sm bg-transparent text-pink border-pink custom-date-input" title="Filter by date">
+                <button id="clear-date-btn" class="btn btn-sm btn-link text-pink p-0 d-none" onclick="clearDateFilter()" title="Clear filter"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-light rounded-pill"><i class="fa-solid fa-sign-out-alt"></i></a>
+        </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-body flex-grow-1 p-3 overflow-auto" id="chat-messages">
+        <!-- Messages will be loaded here via JS -->
+    </div>
+
+    <!-- Image Preview Area -->
+    <div id="image-preview-container" class="preview-area p-2 shadow-sm d-none position-relative">
+        <button type="button" class="btn-close-preview position-absolute text-white" onclick="clearImagePreview()"><i class="fa-solid fa-times-circle fs-5"></i></button>
+        <img id="image-preview" src="" alt="Preview" class="rounded object-fit-cover" style="max-height: 80px; max-width: 80px;">
+    </div>
+
+    <!-- Bottom Input Area -->
+    <div class="chat-footer p-3 shadow-lg">
+        <form id="message-form" class="d-flex gap-2 position-relative align-items-center" onsubmit="sendMessage(event)">
+            <!-- Emoji Picker Button -->
+            <button type="button" class="btn btn-icon text-muted p-2" id="emoji-btn" onclick="toggleEmojiPicker()" title="Emoji">
+                <i class="fa-regular fa-face-smile fa-lg"></i>
+            </button>
+            
+            <div id="emoji-picker" class="emoji-picker shadow-sm d-none">
+                <div class="emoji-grid" id="emoji-grid">
+                    <!-- Emojis injected via JS -->
+                </div>
+            </div>
+            
+            <!-- Image Upload Button -->
+            <label for="image-upload" class="btn btn-icon text-muted p-2 m-0 cursor-pointer text-center" title="Send Image">
+                <i class="fa-solid fa-camera fa-lg"></i>
+            </label>
+            <input type="file" id="image-upload" accept="image/jpeg, image/png, image/jpg, image/gif" class="d-none" onchange="previewImage(event)">
+            
+            <!-- Input Field -->
+            <input type="text" class="form-control message-input rounded-pill px-4" id="msg-input" placeholder="Type a message... 💕" autocomplete="off">
+            
+            <!-- Send Button -->
+            <button type="submit" class="btn btn-send rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" id="send-btn">
+                <i class="fa-solid fa-paper-plane text-white"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Full Screen Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0">
+      <div class="modal-header border-0 position-absolute w-100 z-3" style="top: 0;">
+        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0 text-center">
+        <img src="" id="full-screen-img" class="img-fluid rounded shadow-lg" style="max-height: 90vh;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reaction Picker Template (used in JS) -->
+<div id="reaction-picker-template" class="reaction-tooltip d-none">
+    <div class="d-flex gap-2 p-2 bg-dark rounded-pill shadow-lg border border-secondary mb-1">
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '❤️')">❤️</span>
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '😂')">😂</span>
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '😘')">😘</span>
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '😍')">😍</span>
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '👍')">👍</span>
+        <span class="react-emoji cursor-pointer" onclick="sendReaction(event, '😢')">😢</span>
+    </div>
+</div>
+</div>
+
+<script>
+    const currentUsername = "{{ request.user.username }}";
+    const getMessagesUrl = "{% url 'get_messages' %}";
+    const sendMessageUrl = "{% url 'send_message' %}";
+    const sendReactionUrl = "{% url 'react_message' %}";
+</script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

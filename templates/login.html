@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - Bishal & Shristi{% endblock %}
+
+{% block content %}
+<div class="login-wrapper d-flex justify-content-center align-items-center vh-100">
+    <div class="login-card p-5 text-center shadow-lg rounded-4">
+        <h1 class="romantic-title mb-3">Our Private World <i class="fa-solid fa-heart romantic-heart heartbeat"></i></h1>
+        <p class="text-muted mb-4">A private space only for Bishal and Shristi ❤️</p>
+        
+        {% if error %}
+        <div class="alert alert-danger fade-in" role="alert">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="mb-3 text-start">
+                <label for="username" class="form-label text-light">Username</label>
+                <input type="text" class="form-control custom-input" id="username" name="username" required placeholder="Who are you?">
+            </div>
+            <div class="mb-4 text-start">
+                <label for="password" class="form-label text-light">Password</label>
+                <input type="password" class="form-control custom-input" id="password" name="password" required placeholder="Secret Key">
+            </div>
+            <button type="submit" class="btn btn-romantic w-100 rounded-pill fw-bold">Enter Our World</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
